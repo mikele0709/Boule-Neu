@@ -112,10 +112,10 @@ function Matrix({ rows, days, playedDayIds }) {
       <table className="min-w-full border-separate border-spacing-0 text-sm">
         <thead>
           <tr>
-            <th className="sticky left-0 z-20 min-w-[10.5rem] border-b border-r border-slate-200 bg-slate-100 px-3 py-2 text-left font-semibold text-slate-700">
+            <th className="sticky left-0 z-20 w-[10.5rem] min-w-[10.5rem] max-w-[10.5rem] border-b border-slate-200 bg-slate-100 px-3 py-2 text-left font-semibold text-slate-700">
               Name
             </th>
-            <th className="border-b border-slate-200 bg-slate-100 px-3 py-2 text-center font-semibold text-slate-700">
+            <th className="sticky left-[10.5rem] z-20 w-16 min-w-16 border-b border-r border-slate-200 bg-slate-100 px-3 py-2 text-center font-semibold text-slate-700">
               Total
             </th>
             {days.map((d) => (
@@ -134,11 +134,13 @@ function Matrix({ rows, days, playedDayIds }) {
         <tbody>
           {rows.map((r) => (
             <tr key={r.id}>
-              <td className="sticky left-0 z-10 whitespace-nowrap border-b border-r border-slate-100 bg-white px-3 py-2 font-medium text-slate-900">
+              <td className="sticky left-0 z-10 w-[10.5rem] min-w-[10.5rem] max-w-[10.5rem] truncate whitespace-nowrap border-b border-slate-100 bg-white px-3 py-2 font-medium text-slate-900">
                 <span className="mr-2 inline-block w-5 text-right text-xs text-slate-400">{r.rank}</span>
                 {r.name}
               </td>
-              <td className="border-b border-slate-100 px-3 py-2 text-center font-bold">{r.total}</td>
+              <td className="sticky left-[10.5rem] z-10 w-16 min-w-16 border-b border-r border-slate-100 bg-white px-3 py-2 text-center font-bold">
+                {r.total}
+              </td>
               {days.map((d) => (
                 <td key={d.id} className="border-b border-slate-100 px-1 py-1.5 text-center">
                   <span
