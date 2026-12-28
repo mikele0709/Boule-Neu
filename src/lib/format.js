@@ -32,6 +32,38 @@ export function weekday(iso) {
   return WEEKDAYS[new Date(y, m - 1, d).getDay()];
 }
 
+const WEEKDAYS_LONG = ['Sonntag', 'Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag'];
+
+/** 2026-10-07 -> Mittwoch */
+export function weekdayLong(iso) {
+  const { y, m, d } = parts(iso);
+  return WEEKDAYS_LONG[new Date(y, m - 1, d).getDay()];
+}
+
+/** 2026-10-07 -> Mittwoch, 07.10.2026 */
+export function fmtDateLong(iso) {
+  return `${weekdayLong(iso)}, ${fmtDate(iso)}`;
+}
+
+function lastSunday(year, month) {
+  const lastDay = new Date(year, month, 0).getDate();
+  return lastDay - new Date(year, month - 1, lastDay).getDay();
+}
+
+/** Deutsche Sommerzeit: ab letztem Sonntag im März bis einschließlich Samstag vor dem letzten Sonntag im Oktober. */
+export function isSummerTime(iso) {
+  const { y, m, d } = parts(iso);
+  if (m < 3 || m > 10) return false;
+  if (m > 3 && m < 10) return true;
+  if (m === 3) return d >= lastSunday(y, 3);
+  return d < lastSunday(y, 10);
+}
+
+/** Vorgegebene Termin-Uhrzeit: Sommerzeit 14:30, Winterzeit 14:00. */
+export function defaultEventTime(iso) {
+  return isSummerTime(iso) ? '14:30' : '14:00';
+}
+
 export function monthShort(iso) {
   return MONTHS[parts(iso).m - 1];
 }

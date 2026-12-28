@@ -4,7 +4,15 @@ import { useAuth } from '../hooks/useAuth.jsx';
 import { useTable } from '../hooks/useTable.js';
 import { supabase } from '../lib/supabase.js';
 import { useToast } from '../components/Toast.jsx';
-import { dayNumber, fmtDate, fmtTime, monthShort, todayISO, weekday } from '../lib/format.js';
+import {
+  dayNumber,
+  defaultEventTime,
+  fmtDateLong,
+  fmtTime,
+  monthShort,
+  todayISO,
+  weekday,
+} from '../lib/format.js';
 import { Button, Empty, ErrorBox, Field, IconButton, Loading, Modal } from '../components/ui.jsx';
 
 export default function Termine() {
@@ -110,7 +118,7 @@ function EventCard({ ev, past = false, isAdmin, onEdit, onDelete }) {
       <div className="min-w-0 flex-1">
         <h3 className="font-semibold text-slate-900">{ev.title}</h3>
         <p className="mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-sm text-slate-600">
-          <span>{fmtDate(ev.event_date)}</span>
+          <span>{fmtDateLong(ev.event_date)}</span>
           {ev.event_time && (
             <span className="inline-flex items-center gap-1">
               <Clock className="h-3.5 w-3.5" /> {fmtTime(ev.event_time)} Uhr
@@ -140,17 +148,34 @@ function EventCard({ ev, past = false, isAdmin, onEdit, onDelete }) {
   );
 }
 
+const DEFAULT_LOCATION = 'Boule Vereinsheim';
+
 function EventForm({ initial, onClose, onSaved }) {
   const { notify } = useToast();
   const [form, setForm] = useState({
     event_date: initial.event_date || '',
-    event_time: fmtTime(initial.event_time),
+    event_time: initial.id ? fmtTime(initial.event_time) : defaultEventTime(todayISO()),
     title: initial.title || '',
-    location: initial.location || '',
+    location: initial.id ? initial.location || '' : initial.location ?? DEFAULT_LOCATION,
     description: initial.description || '',
   });
   const [busy, setBusy] = useState(false);
+  const [timeTouched, setTimeTouched] = useState(false);
   const set = (k) => (e) => setForm((f) => ({ ...f, [k]: e.target.value }));
+
+  function setDate(e) {
+    const event_date = e.target.value;
+    setForm((f) => ({
+      ...f,
+      event_date,
+      event_time: !initial.id && !timeTouched && event_date ? defaultEventTime(event_date) : f.event_time,
+    }));
+  }
+
+  function setTime(e) {
+    setTimeTouched(true);
+    set('event_time')(e);
+  }
 
   async function submit(e) {
     e.preventDefault();
@@ -174,8 +199,8 @@ function EventForm({ initial, onClose, onSaved }) {
     <Modal title={initial.id ? 'Termin bearbeiten' : 'Neuer Termin'} onClose={onClose}>
       <form onSubmit={submit} className="space-y-3">
         <div className="grid grid-cols-2 gap-3">
-          <Field label="Datum" type="date" required value={form.event_date} onChange={set('event_date')} />
-          <Field label="Uhrzeit" type="time" value={form.event_time} onChange={set('event_time')} />
+          <Field label="Datum" type="date" required value={form.event_date} onChange={setDate} />
+          <Field label="Uhrzeit" type="time" value={form.event_time} onChange={setTime} />
         </div>
         <Field label="Titel" required value={form.title} onChange={set('title')} />
         <Field label="Ort" value={form.location} onChange={set('location')} />
