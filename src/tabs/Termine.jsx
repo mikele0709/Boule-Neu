@@ -148,7 +148,7 @@ function EventCard({ ev, past = false, isAdmin, onEdit, onDelete }) {
   );
 }
 
-const DEFAULT_LOCATION = 'Boule Vereinsheim';
+const DEFAULT_LOCATION = 'Boule';
 
 function EventForm({ initial, onClose, onSaved }) {
   const { notify } = useToast();
