@@ -148,14 +148,15 @@ function EventCard({ ev, past = false, isAdmin, onEdit, onDelete }) {
   );
 }
 
-const DEFAULT_LOCATION = 'Boule Vereinsheim';
+const DEFAULT_LOCATION = 'Vereinsheim';
+const DEFAULT_TITLE = 'Boule';
 
 function EventForm({ initial, onClose, onSaved }) {
   const { notify } = useToast();
   const [form, setForm] = useState({
     event_date: initial.event_date || '',
     event_time: initial.id ? fmtTime(initial.event_time) : defaultEventTime(todayISO()),
-    title: initial.title || '',
+    title: initial.id ? initial.title || '' : initial.title ?? DEFAULT_TITLE,
     location: initial.id ? initial.location || '' : initial.location ?? DEFAULT_LOCATION,
     description: initial.description || '',
   });
